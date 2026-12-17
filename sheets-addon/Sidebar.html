@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OptionClock Sync</title>
+  <style>
+    :root {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --surface-alt: #f4f4f0;
+      --ink: #111315;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --border-strong: #94a3b8;
+      --accent: #14532d;
+      --accent-hover: #0f3f22;
+      --urgent-ink: #991b1b;
+      --urgent-bg: #fef2f2;
+      --urgent-bd: #fecaca;
+      --acked-ink: #14532d;
+      --acked-bg: #f0fdf4;
+      --acked-bd: #bbf7d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      width: 100%;
+      max-width: 300px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .tag {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+    .tag-ok {
+      color: var(--acked-ink);
+      background: var(--acked-bg);
+      border-color: var(--acked-bd);
+    }
+    .tag-err {
+      color: var(--urgent-ink);
+      background: var(--urgent-bg);
+      border-color: var(--urgent-bd);
+      border-left-width: 3px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 7px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    button {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      margin-bottom: 8px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 8px;
+    }
+    .btn-secondary:hover { background: var(--surface-alt); }
+    .btn-quiet {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid transparent;
+      font-weight: 500;
+      font-size: 12px;
+      padding: 4px 0;
+      text-align: left;
+      min-height: 28px;
+    }
+    .btn-quiet:hover { text-decoration: underline; }
+    .status-box {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 6px;
+      overflow-wrap: anywhere;
+    }
+    .status-err {
+      color: var(--urgent-ink);
+      background: var(--urgent-bg);
+      border: 1px solid var(--urgent-bd);
+      border-left-width: 3px;
+      padding: 6px 8px;
+      border-radius: 3px;
+      margin-top: 8px;
+    }
+    .footer-note {
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <h1>OptionClock Sync</h1>
+    <span id="status-tag" class="tag">READY</span>
+  </header>
+
+  <main>
+    <section class="panel" aria-label="Watchdog API key">
+      <label for="oc-api-key">Watchdog API Key (OC_API_KEY)</label>
+      <input id="oc-api-key" type="password" placeholder="oc_live_..." autocomplete="off" />
+      <button id="btn-save" type="button" class="btn-secondary">Save Key</button>
+      <div id="key-state" class="status-box">No key saved in this spreadsheet yet.</div>
+    </section>
+
+    <section class="panel" aria-label="Sync actions">
+      <button id="btn-push" type="button" class="btn-primary">Push Active Sheet to Watchdog</button>
+      <button id="btn-pull" type="button" class="btn-secondary">Pull Watchdog Dates to Sheet</button>
+      <button id="btn-headers" type="button" class="btn-quiet">Insert Sample Headers</button>
+      <div id="sync-status" class="status-box" aria-live="polite">Not synced yet.</div>
+      <div id="sync-error" class="status-err" role="alert" hidden></div>
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    <p>Scope: <code>spreadsheets.currentonly</code> and <code>script.external_request</code>. Reads only the active spreadsheet.</p>
+    <p>Operational lease-tracking software built on rule-based formulas on techrelis edge. Not CPA/GAAP audit advice or legal counsel under § 2 RDG or Polish law. No AI model alters lease dates.</p>
+    <p>techrelis Sp. z o.o. · Support: <!--email_off-->mikolaj@techrelis.com<!--/email_off--></p>
+  </footer>
+
+  <script>
+    (function () {
+      var tagEl = document.getElementById("status-tag");
+      var keyInput = document.getElementById("oc-api-key");
+      var keyState = document.getElementById("key-state");
+      var syncStatus = document.getElementById("sync-status");
+      var syncError = document.getElementById("sync-error");
+
+      function setTag(label, kind) {
+        tagEl.textContent = label;
+        tagEl.className = "tag" + (kind === "ok" ? " tag-ok" : kind === "err" ? " tag-err" : "");
+      }
+
+      function clearError() {
+        syncError.hidden = true;
+        syncError.textContent = "";
+      }
+
+      function showError(err) {
+        setTag("ERROR", "err");
+        syncError.hidden = false;
+        syncError.textContent = (err && err.message) ? err.message : String(err);
+      }
+
+      function applyStatus(st) {
+        if (st.connected) {
+          setTag("CONNECTED", "ok");
+          keyState.textContent = "Saved key: " + st.maskedKey;
+        } else {
+          setTag("READY", "");
+          keyState.textContent = "No key saved in this spreadsheet yet.";
+        }
+        syncStatus.textContent = st.lastSync || "Not synced yet.";
+      }
+
+      document.getElementById("btn-save").addEventListener("click", function () {
+        clearError();
+        setTag("SAVING", "");
+        google.script.run
+          .withSuccessHandler(function (st) {
+            keyInput.value = "";
+            applyStatus(st);
+          })
+          .withFailureHandler(showError)
+          .saveApiKey(keyInput.value);
+      });
+
+      document.getElementById("btn-push").addEventListener("click", function () {
+        clearError();
+        setTag("SYNCING", "");
+        syncStatus.textContent = "Pushing active sheet rows to OptionClock...";
+        google.script.run
+          .withSuccessHandler(function (res) {
+            setTag("SYNCED", "ok");
+            syncStatus.textContent = res.lastSync + " · Open options: " + res.openWindows;
+          })
+          .withFailureHandler(showError)
+          .pushActiveSheetToWatchdog();
+      });
+
+      document.getElementById("btn-pull").addEventListener("click", function () {
+        clearError();
+        setTag("SYNCING", "");
+        syncStatus.textContent = "Pulling critical dates into OptionClock Deadlines tab...";
+        google.script.run
+          .withSuccessHandler(function (res) {
+            setTag("SYNCED", "ok");
+            syncStatus.textContent = res.lastSync;
+          })
+          .withFailureHandler(showError)
+          .pullWatchdogDatesToSheet();
+      });
+
+      document.getElementById("btn-headers").addEventListener("click", function () {
+        clearError();
+        google.script.run
+          .withSuccessHandler(function (res) {
+            syncStatus.textContent = res.message;
+          })
+          .withFailureHandler(showError)
+          .insertSampleHeaders();
+      });
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(applyStatus)
+          .withFailureHandler(showError)
+          .getSavedStatus();
+      }
+    })();
+  </script>
+</body>
+</html>

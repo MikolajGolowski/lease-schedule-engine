@@ -1,0 +1,49 @@
+{
+  "name": "lease-schedule-engine",
+  "version": "1.0.0",
+  "description": "Zero-dependency commercial lease option-window, stepped/CPI-U escalation, operational straight-line, rollover-risk, RFC 5545 .ics, and .xlsx engine.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "lease-schedule-engine": "./bin/lease-schedule.mjs"
+  },
+  "files": [
+    "dist/",
+    "bin/",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "commercial-real-estate",
+    "lease",
+    "rent-roll",
+    "option-window",
+    "cpi-u",
+    "straight-line-rent",
+    "asc-842",
+    "ics",
+    "xlsx"
+  ],
+  "author": "techrelis Sp. z o.o. <mikolaj@techrelis.com>",
+  "homepage": "https://optionclock.techrelis.com?utm_source=npm",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MikolajGolowski/lease-schedule-engine"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {},
+  "scripts": {
+    "test": "node --test test.mjs"
+  }
+}
